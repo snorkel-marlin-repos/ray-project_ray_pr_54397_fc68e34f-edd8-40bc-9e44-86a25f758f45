@@ -11,7 +11,6 @@ import ray
 from ray import serve
 from ray._common.pydantic_compat import ValidationError
 from ray._common.test_utils import SignalActor, wait_for_condition
-from ray.serve._private.test_utils import get_application_url
 from ray.serve._private.utils import get_random_string
 from ray.serve.exceptions import RayServeException
 
@@ -35,8 +34,7 @@ def test_deploy_basic(serve_instance, use_handle):
             handle = serve.get_deployment_handle("d", "default")
             return handle.remote().result()
         else:
-            url = get_application_url("HTTP")
-            return httpx.get(f"{url}/d", timeout=None).json()
+            return httpx.get("http://localhost:8000/d", timeout=None).json()
 
     serve.run(d.bind())
     resp, pid1 = call()
@@ -159,8 +157,7 @@ def test_redeploy_single_replica(serve_instance, use_handle):
             handle = serve.get_deployment_handle(name, "app")
             return handle.handler.remote().result()
         else:
-            url = get_application_url("HTTP", app_name="app")
-            return httpx.get(f"{url}/", timeout=None).json()
+            return httpx.get("http://localhost:8000/", timeout=None).json()
 
     signal_name = f"signal-{get_random_string()}"
     signal = SignalActor.options(name=signal_name).remote()
@@ -295,8 +292,7 @@ def test_reconfigure_multiple_replicas(serve_instance, use_handle):
             handle = serve.get_deployment_handle(name, "app")
             ret = handle.handler.remote().result()
         else:
-            url = get_application_url("HTTP", app_name="app")
-            ret = httpx.get(f"{url}/{name}").text
+            ret = httpx.get(f"http://localhost:8000/{name}").text
 
         return ret.split("|")[0], ret.split("|")[1]
 
@@ -437,8 +433,7 @@ def test_redeploy_scale_down(serve_instance, use_handle):
             handle = serve.get_app_handle("app")
             ret = handle.remote().result()
         else:
-            url = get_application_url("HTTP", app_name="app")
-            ret = httpx.get(f"{url}/{name}").text
+            ret = httpx.get(f"http://localhost:8000/{name}").text
 
         return ret.split("|")[0], ret.split("|")[1]
 
@@ -489,8 +484,7 @@ def test_redeploy_scale_up(serve_instance, use_handle):
             handle = serve.get_app_handle("app")
             ret = handle.remote().result()
         else:
-            url = get_application_url("HTTP", app_name="app")
-            ret = httpx.get(f"{url}/{name}").text
+            ret = httpx.get(f"http://localhost:8000/{name}").text
 
         return ret.split("|")[0], ret.split("|")[1]
 
@@ -716,9 +710,8 @@ def test_deploy_multiple_apps_batched(serve_instance):
     assert serve.get_app_handle("a").remote().result() == "a"
     assert serve.get_app_handle("b").remote().result() == "b"
 
-    url = get_application_url("HTTP")
-    assert httpx.get(f"{url}/a").text == "a"
-    assert httpx.get(f"{url}/b").text == "b"
+    assert httpx.get("http://localhost:8000/a").text == "a"
+    assert httpx.get("http://localhost:8000/b").text == "b"
 
 
 def test_redeploy_multiple_apps_batched(serve_instance):
