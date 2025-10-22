@@ -52,9 +52,16 @@ public class DeploymentConfig implements Serializable {
    */
   private Double healthCheckTimeoutS = Constants.DEFAULT_HEALTH_CHECK_TIMEOUT_S;
 
-  private AutoscalingConfig autoscalingConfig;
+  /** Frequency at which the controller will record request routing stats. */
+  private Double requestRoutingStatsPeriodS = Constants.DEFAULT_REQUEST_ROUTING_STATS_PERIOD_S;
 
-  private RequestRouterConfig routerConfig;
+  /**
+   * Timeout that the controller will wait for a response from the replica's request routing stats
+   * before retrying.
+   */
+  private Double requestRoutingStatsTimeoutS = Constants.DEFAULT_REQUEST_ROUTING_STATS_TIMEOUT_S;
+
+  private AutoscalingConfig autoscalingConfig;
 
   /** This flag is used to let replica know they are deplyed from a different language. */
   private Boolean isCrossLanguage = false;
@@ -143,23 +150,23 @@ public class DeploymentConfig implements Serializable {
   }
 
   public Double getRequestRoutingStatsPeriodS() {
-    return routerConfig.getRequestRoutingStatsPeriodS();
+    return requestRoutingStatsPeriodS;
   }
 
   public DeploymentConfig setRequestRoutingStatsPeriodS(Double requestRoutingStatsPeriodS) {
     if (requestRoutingStatsPeriodS != null) {
-      routerConfig.setRequestRoutingStatsPeriodS(requestRoutingStatsPeriodS);
+      this.requestRoutingStatsPeriodS = requestRoutingStatsPeriodS;
     }
     return this;
   }
 
   public Double getRequestRoutingStatsTimeoutS() {
-    return routerConfig.getRequestRoutingStatsTimeoutS();
+    return requestRoutingStatsTimeoutS;
   }
 
   public DeploymentConfig setRequestRoutingStatsTimeoutS(Double requestRoutingStatsTimeoutS) {
     if (requestRoutingStatsTimeoutS != null) {
-      routerConfig.setRequestRoutingStatsTimeoutS(requestRoutingStatsTimeoutS);
+      this.requestRoutingStatsTimeoutS = requestRoutingStatsTimeoutS;
     }
     return this;
   }
@@ -170,15 +177,6 @@ public class DeploymentConfig implements Serializable {
 
   public DeploymentConfig setAutoscalingConfig(AutoscalingConfig autoscalingConfig) {
     this.autoscalingConfig = autoscalingConfig;
-    return this;
-  }
-
-  public RequestRouterConfig getRequestRouterConfig() {
-    return routerConfig;
-  }
-
-  public DeploymentConfig setRequestRouterConfig(RequestRouterConfig routerConfig) {
-    this.routerConfig = routerConfig;
     return this;
   }
 
@@ -232,6 +230,8 @@ public class DeploymentConfig implements Serializable {
             .setGracefulShutdownTimeoutS(gracefulShutdownTimeoutS)
             .setHealthCheckPeriodS(healthCheckPeriodS)
             .setHealthCheckTimeoutS(healthCheckTimeoutS)
+            .setRequestRoutingStatsPeriodS(requestRoutingStatsPeriodS)
+            .setRequestRoutingStatsTimeoutS(requestRoutingStatsTimeoutS)
             .setIsCrossLanguage(isCrossLanguage)
             .setDeploymentLanguage(deploymentLanguage)
             .setVersion(version);
@@ -240,9 +240,6 @@ public class DeploymentConfig implements Serializable {
     }
     if (null != autoscalingConfig) {
       builder.setAutoscalingConfig(autoscalingConfig.toProto());
-    }
-    if (null != routerConfig) {
-      builder.setRequestRouterConfig(routerConfig.toProto());
     }
     return builder.build().toByteArray();
   }
@@ -256,6 +253,8 @@ public class DeploymentConfig implements Serializable {
             .setGracefulShutdownTimeoutS(gracefulShutdownTimeoutS)
             .setHealthCheckPeriodS(healthCheckPeriodS)
             .setHealthCheckTimeoutS(healthCheckTimeoutS)
+            .setRequestRoutingStatsPeriodS(requestRoutingStatsPeriodS)
+            .setRequestRoutingStatsTimeoutS(requestRoutingStatsTimeoutS)
             .setIsCrossLanguage(isCrossLanguage)
             .setDeploymentLanguage(deploymentLanguage);
     if (null != userConfig) {
@@ -263,9 +262,6 @@ public class DeploymentConfig implements Serializable {
     }
     if (null != autoscalingConfig) {
       builder.setAutoscalingConfig(autoscalingConfig.toProto());
-    }
-    if (null != routerConfig) {
-      builder.setRequestRouterConfig(routerConfig.toProto());
     }
     return builder.build();
   }
